@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>官号组调休记录（即可出监狱的时间）</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: rgba(255, 255, 255, 0.92);
+      --panel-border: #dbe4f0;
+      --text: #132238;
+      --muted: #5d6b82;
+      --brand: #2f6fed;
+      --brand-2: #16a085;
+      --line: #e7edf5;
+      --ok: #0f8f5f;
+      --warn: #c77715;
+      --danger: #d04444;
+      --shadow: 0 12px 30px rgba(21, 42, 70, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(47, 111, 237, 0.12), transparent 28%),
+        radial-gradient(circle at top right, rgba(22, 160, 133, 0.10), transparent 24%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 18px 40px;
+    }
+
+    .hero {
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-main {
+      padding: 24px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+      max-width: 760px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 0 14px;
+    }
+
+    .search {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      gap: 10px;
+    }
+
+    input, select, button, textarea {
+      font: inherit;
+    }
+
+    .field {
+      width: 100%;
+      border: 1px solid #cfd9e6;
+      border-radius: 12px;
+      padding: 11px 12px;
+      outline: none;
+      background: white;
+      color: var(--text);
+    }
+
+    .field:focus {
+      border-color: rgba(47, 111, 237, 0.6);
+      box-shadow: 0 0 0 4px rgba(47, 111, 237, 0.10);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      color: white;
+      background: linear-gradient(135deg, var(--brand), #4d86ff);
+    }
+
+    .btn-ghost {
+      background: white;
+      color: var(--text);
+      border: 1px solid #cfd9e6;
+    }
+
+    .layout {
+      display: block;
+    }
+
+    .table-panel {
+      overflow: hidden;
+    }
+
+    .table-head {
+      padding: 18px 18px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table-head h2, .form-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .table-head p, .form-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 920px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      background: #f8fbff;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tr:hover td {
+      background: #fbfdff;
+    }
+
+    .name {
+      font-weight: 800;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag.ok { background: rgba(15, 143, 95, 0.12); color: var(--ok); }
+    .tag.warn { background: rgba(199, 119, 21, 0.12); color: var(--warn); }
+    .tag.danger { background: rgba(208, 68, 68, 0.12); color: var(--danger); }
+
+    .form-panel {
+      padding: 18px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      gap: 8px;
+      padding: 6px;
+      border: 1px solid #d8e2ef;
+      border-radius: 14px;
+      background: #f8fbff;
+      margin: 12px 0 16px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .mode-btn.active {
+      background: white;
+      color: var(--text);
+      box-shadow: 0 6px 16px rgba(21, 42, 70, 0.08);
+    }
+
+    .form-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .subpanel {
+      border: 1px solid #dce5f0;
+      border-radius: 14px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .subpanel h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+
+    .subpanel .subcopy {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .mode-pane {
+      display: none;
+    }
+
+    .mode-pane.active {
+      display: block;
+    }
+
+    .live-stat {
+      margin: 14px 0 8px;
+      padding: 14px 16px;
+      border: 1px solid #d8e2ef;
+      border-radius: 14px;
+      background: #f8fbff;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .live-stat .mini {
+      display: grid;
+      gap: 4px;
+    }
+
+    .live-stat .title {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .live-stat .value {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .live-stat .desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .form-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .rest-row {
+      display: grid;
+      grid-template-columns: 0.78fr 1.22fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .rest-hint {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .help {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .empty {
+      padding: 24px 18px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .foot {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1040px) {
+      .hero, .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .wrap { padding: 14px; }
+      h1 { font-size: 24px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-columns { grid-template-columns: 1fr; }
+      .rest-row { grid-template-columns: 1fr; }
+      .search { min-width: 100%; }
+      .toolbar { align-items: stretch; }
+      .actions { width: 100%; }
+      .actions .btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="panel hero-main">
+        <div class="eyebrow">调休管理看板</div>
+        <h1>官号组调休记录（即可出监狱的时间）</h1>
+        <p class="sub">
+          用来统一查看每个人的调休剩余天数、对应加班项目、计划休假时间和申请时间。
+          数据会保存在浏览器本地，刷新后仍然保留，适合小组内部快速维护。
+        </p>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="search">
+        <input id="searchInput" class="field" type="text" placeholder="搜索姓名、项目、备注..." />
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost" id="resetBtn">恢复示例数据</button>
+        <button class="btn btn-primary" id="exportBtn">导出 CSV</button>
+      </div>
+    </div>
+
+    <section class="layout">
+      <div class="panel table-panel">
+        <div class="table-head">
+          <h2>调休明细</h2>
+          <p>支持搜索、删除，剩余调休天数会根据同一位同学的所有记录自动汇总。</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>姓名</th>
+                <th>调休剩余天数（自动计算）</th>
+                <th>加班项目</th>
+                <th>什么时候休</th>
+                <th>申请调休时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+          <div id="emptyState" class="empty" style="display:none;">没有匹配的数据</div>
+        </div>
+      </div>
+
+      <div class="panel form-panel">
+        <div class="form-head">
+          <h2>调休操作</h2>
+          <p>先选择你要做的是新增调休，还是申请调休，再填写对应内容。</p>
+        </div>
+        <div class="mode-switch" role="tablist" aria-label="调休操作类型">
+          <button type="button" class="mode-btn active" data-mode="record">新增调休</button>
+          <button type="button" class="mode-btn" data-mode="request">申请调休</button>
+        </div>
+        <section class="mode-pane active" id="recordPane">
+          <h3>新增调休记录</h3>
+          <p class="subcopy">用于登记已经确认的调休安排，系统会自动累计个人余额。</p>
+          <div class="live-stat">
+            <div class="mini">
+              <div class="title">系统统计：当前同学剩余调休</div>
+              <div class="value" id="nameBalance">-</div>
+              <div class="desc" id="nameBalanceDesc">输入姓名后自动显示该同学的累计余额</div>
+            </div>
+            <div class="mini" style="text-align:right;">
+              <div class="title">该同学已登记记录</div>
+              <div class="value" id="nameRecordCount">0</div>
+              <div class="desc">按姓名自动汇总</div>
+            </div>
+          </div>
+          <form id="recordForm">
+            <div class="form-grid">
+              <div>
+                <label class="label" for="name">姓名</label>
+                <input class="field" id="name" required placeholder="例如：张三" />
+              </div>
+              <div>
+                <label class="label" for="days">本次调休天数</label>
+                <input class="field" id="days" type="number" step="0.5" min="0" required placeholder="例如：2.5" />
+              </div>
+              <div class="full">
+                <label class="label" for="project">加班项目</label>
+                <input class="field" id="project" required placeholder="" />
+              </div>
+              <div class="full">
+                <label class="label" for="restMode">什么时候休</label>
+                <div class="rest-row">
+                  <select class="field" id="restMode">
+                    <option value="date">确定日期</option>
+                    <option value="pending">暂定</option>
+                  </select>
+                  <input class="field" id="restDate" type="date" required />
+                </div>
+                <div class="rest-hint">如果还没确定休息时间，可以先选“暂定”，之后再补日期。</div>
+              </div>
+              <div>
+                <label class="label" for="applyDate">申请调休时间</label>
+                <input class="field" id="applyDate" type="date" required />
+              </div>
+              <div class="full">
+                <label class="label" for="note">备注（可选）</label>
+                <textarea class="field" id="note" rows="3" placeholder=""></textarea>
+              </div>
+              <div class="full">
+                <button type="submit" class="btn btn-primary" style="width:100%;">添加记录</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="mode-pane" id="requestPane">
+          <h3>申请调休</h3>
+          <p class="subcopy">填写你要休的具体日期和天数，提交后会自动扣减余额。</p>
+          <div class="live-stat">
+            <div class="mini">
+              <div class="title">系统统计：当前同学剩余调休</div>
+              <div class="value" id="requestBalance">-</div>
+              <div class="desc" id="requestBalanceDesc">输入姓名后自动显示该同学的累计余额</div>
+            </div>
+            <div class="mini" style="text-align:right;">
+              <div class="title">该同学已登记记录</div>
+              <div class="value" id="requestRecordCount">0</div>
+              <div class="desc">按姓名自动汇总</div>
+            </div>
+          </div>
+          <form id="requestForm">
+            <div class="form-grid">
+              <div>
+                <label class="label" for="requestName">姓名</label>
+                <input class="field" id="requestName" required placeholder="例如：张三" />
+              </div>
+              <div>
+                <label class="label" for="requestDays">申请调休天数</label>
+                <input class="field" id="requestDays" type="number" step="0.5" min="0" required placeholder="例如：1.5" />
+              </div>
+              <div>
+                <label class="label" for="requestRestDate">具体调休日期</label>
+                <input class="field" id="requestRestDate" type="date" required />
+              </div>
+              <div>
+                <label class="label" for="requestApplyDate">申请时间</label>
+                <input class="field" id="requestApplyDate" type="date" required />
+              </div>
+              <div class="full">
+                <label class="label" for="requestNote">备注（可选）</label>
+                <textarea class="field" id="requestNote" rows="3" placeholder=""></textarea>
+              </div>
+              <div class="full">
+                <button type="submit" class="btn btn-primary" style="width:100%;">提交申请并扣减余额</button>
+              </div>
+            </div>
+          </form>
+        </section>
+        <p class="help">
+          说明：调休申请提交后会自动计入个人调休流水，余额会跟着更新。
+        </p>
+        <p class="foot">
+          这是一份纯前端页面，不需要后端。适合先给组里内部用，后面要是想接 Excel、飞书表格或数据库，我也可以继续帮你扩展。
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const storageKey = "comp-time-tracker-data-v1";
+    const tableBody = document.getElementById("tableBody");
+    const emptyState = document.getElementById("emptyState");
+    const nameInput = document.getElementById("name");
+    const nameBalance = document.getElementById("nameBalance");
+    const nameBalanceDesc = document.getElementById("nameBalanceDesc");
+    const nameRecordCount = document.getElementById("nameRecordCount");
+    const requestNameInput = document.getElementById("requestName");
+    const requestBalance = document.getElementById("requestBalance");
+    const requestBalanceDesc = document.getElementById("requestBalanceDesc");
+    const requestRecordCount = document.getElementById("requestRecordCount");
+    const modeButtons = document.querySelectorAll(".mode-btn");
+    const modePanes = {
+      record: document.getElementById("recordPane"),
+      request: document.getElementById("requestPane")
+    };
+    const searchInput = document.getElementById("searchInput");
+    const form = document.getElementById("recordForm");
+    const requestForm = document.getElementById("requestForm");
+    const restMode = document.getElementById("restMode");
+    const restDateInput = document.getElementById("restDate");
+    const requestApplyDateInput = document.getElementById("requestApplyDate");
+    const resetBtn = document.getElementById("resetBtn");
+    const exportBtn = document.getElementById("exportBtn");
+
+    const seedData = [
+      { name: "张三", days: 3, project: "618活动上线", recordType: "record", restType: "date", restDate: "2026-08-28", applyDate: "2026-08-19", note: "优先安排周五" },
+      { name: "李四", days: 1.5, project: "客户交付支持", recordType: "record", restType: "pending", restDate: "", applyDate: "2026-08-18", note: "" },
+      { name: "王五", days: 2, project: "大促值班", recordType: "record", restType: "date", restDate: "2026-09-02", applyDate: "2026-08-20", note: "避开项目上线周" },
+      { name: "赵六", days: 0.5, project: "版本联调", recordType: "record", restType: "date", restDate: "2026-08-20", applyDate: "2026-08-20", note: "半天调休已安排" }
+    ];
+
+    function loadData() {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return [...seedData];
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...seedData];
+      } catch {
+        return [...seedData];
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(storageKey, JSON.stringify(data));
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return "-";
+      const date = new Date(dateStr + "T00:00:00");
+      if (Number.isNaN(date.getTime())) return dateStr;
+      return new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+    }
+
+    function getRestLabel(item) {
+      if (item.restType === "pending") return "暂定";
+      return formatDate(item.restDate);
+    }
+
+    function getSignedDays(item) {
+      const days = Math.abs(Number(item.days) || 0);
+      return item.recordType === "request" ? -days : days;
+    }
+
+    function getTodayValue() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function updateLiveStat(nameField, balanceField, descField, countField) {
+      const name = nameField.value.trim();
+      const allData = loadData();
+      if (!name) {
+        balanceField.textContent = "-";
+        descField.textContent = "输入姓名后自动显示该同学的累计余额";
+        countField.textContent = "0";
+        return;
+      }
+
+      const rows = allData.filter(item => item.name === name);
+      const balance = rows.reduce((sum, item) => sum + getSignedDays(item), 0);
+      balanceField.textContent = `${balance.toFixed(1).replace(/\.0$/, "")} 天`;
+      descField.textContent = rows.length ? "基于当前所有调休记录自动汇总" : "当前没有找到该同学的调休记录";
+      countField.textContent = String(rows.length);
+    }
+
+    function syncRestMode() {
+      if (restMode.value === "pending") {
+        restDateInput.value = "";
+        restDateInput.required = false;
+        restDateInput.disabled = true;
+      } else {
+        restDateInput.disabled = false;
+        restDateInput.required = true;
+      }
+    }
+
+    function syncRequestDate() {
+      requestApplyDateInput.value = getTodayValue();
+    }
+
+    function setMode(mode) {
+      modeButtons.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+      Object.entries(modePanes).forEach(([key, pane]) => {
+        pane.classList.toggle("active", key === mode);
+      });
+      if (mode === "request") {
+        syncRequestDate();
+        updateLiveStat(requestNameInput, requestBalance, requestBalanceDesc, requestRecordCount);
+      } else {
+        updateLiveStat(nameInput, nameBalance, nameBalanceDesc, nameRecordCount);
+      }
+    }
+
+    function render() {
+      const query = searchInput.value.trim().toLowerCase();
+      const allData = loadData();
+      const data = allData.filter(item => {
+        if (!query) return true;
+        return [item.name, item.project, item.note, item.restDate, item.applyDate, item.days, item.restType, item.recordType]
+          .join(" ")
+          .toLowerCase()
+          .includes(query);
+      });
+
+      tableBody.innerHTML = "";
+      emptyState.style.display = data.length ? "none" : "block";
+
+      const balanceByName = allData.reduce((map, item) => {
+        const key = item.name || "";
+        map[key] = (map[key] || 0) + getSignedDays(item);
+        return map;
+      }, {});
+
+      data.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>
+            <div class="name">${escapeHtml(item.name)}</div>
+            ${item.note ? `<div class="muted" style="margin-top:4px;font-size:12px;">${escapeHtml(item.note)}</div>` : ""}
+          </td>
+          <td>${Number(balanceByName[item.name] || 0).toFixed(1).replace(/\.0$/, "")} 天</td>
+          <td>${escapeHtml(item.recordType === "request" ? "" : item.project)}</td>
+          <td>${escapeHtml(getRestLabel(item))}</td>
+          <td>${formatDate(item.applyDate)}</td>
+          <td><button class="btn btn-ghost" data-index="${index}" style="padding:8px 12px;">删除</button></td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      tableBody.querySelectorAll("button[data-index]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const current = loadData();
+          const filtered = current.filter(item => {
+            if (!query) return true;
+            return [item.name, item.project, item.note, item.restDate, item.applyDate, item.recordType]
+              .join(" ")
+              .toLowerCase()
+              .includes(query);
+          });
+          const target = filtered[Number(btn.dataset.index)];
+          const indexInAll = current.findIndex(item => JSON.stringify(item) === JSON.stringify(target));
+          if (indexInAll >= 0) {
+            current.splice(indexInAll, 1);
+            saveData(current);
+            render();
+          }
+        });
+      });
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const current = loadData();
+      current.unshift({
+        name: document.getElementById("name").value.trim(),
+        days: Number(document.getElementById("days").value),
+        project: document.getElementById("project").value.trim(),
+        recordType: "record",
+        restType: restMode.value,
+        restDate: document.getElementById("restDate").value,
+        applyDate: document.getElementById("applyDate").value,
+        note: document.getElementById("note").value.trim()
+      });
+      saveData(current);
+      form.reset();
+      restMode.value = "date";
+      syncRestMode();
+      updateLiveStat(nameInput, nameBalance, nameBalanceDesc, nameRecordCount);
+      render();
+    });
+
+    requestForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const current = loadData();
+      current.unshift({
+        name: document.getElementById("requestName").value.trim(),
+        days: Math.abs(Number(document.getElementById("requestDays").value)),
+        project: "调休申请",
+        recordType: "request",
+        restType: "date",
+        restDate: document.getElementById("requestRestDate").value,
+        applyDate: document.getElementById("requestApplyDate").value,
+        note: document.getElementById("requestNote").value.trim()
+      });
+      saveData(current);
+      requestForm.reset();
+      syncRequestDate();
+      updateLiveStat(requestNameInput, requestBalance, requestBalanceDesc, requestRecordCount);
+      render();
+    });
+
+    searchInput.addEventListener("input", render);
+    nameInput.addEventListener("input", () => updateLiveStat(nameInput, nameBalance, nameBalanceDesc, nameRecordCount));
+    requestNameInput.addEventListener("input", () => updateLiveStat(requestNameInput, requestBalance, requestBalanceDesc, requestRecordCount));
+    restMode.addEventListener("change", syncRestMode);
+    modeButtons.forEach(btn => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+
+    resetBtn.addEventListener("click", () => {
+      localStorage.removeItem(storageKey);
+      syncRestMode();
+      syncRequestDate();
+      updateLiveStat(nameInput, nameBalance, nameBalanceDesc, nameRecordCount);
+      updateLiveStat(requestNameInput, requestBalance, requestBalanceDesc, requestRecordCount);
+      render();
+    });
+
+    exportBtn.addEventListener("click", () => {
+      const data = loadData();
+      const header = ["姓名", "本次调休天数", "加班项目", "什么时候休", "申请调休时间", "备注"];
+      const rows = data.map(item => [
+        item.name,
+        item.days,
+        item.recordType === "request" ? "" : item.project,
+        getRestLabel(item),
+        item.applyDate,
+        item.note || ""
+      ]);
+      const csv = [header, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replaceAll('"', '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "调休统计.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    syncRestMode();
+    syncRequestDate();
+    updateLiveStat(nameInput, nameBalance, nameBalanceDesc, nameRecordCount);
+    updateLiveStat(requestNameInput, requestBalance, requestBalanceDesc, requestRecordCount);
+    setMode("record");
+    render();
+  </script>
+</body>
+</html>
